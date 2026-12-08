@@ -45,3 +45,6 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Site structure
+- Shared header/footer live in src/components/site and render in __root.tsx; book data lives in src/data/books.ts so the home and library pages share one list.

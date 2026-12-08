@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BibliotekaRouteImport } from './routes/biblioteka'
+import { Route as KalendariRouteImport } from './routes/kalendari'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BibliotekaRoute = BibliotekaRouteImport.update({
+  id: '/biblioteka',
+  path: '/biblioteka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KalendariRoute = KalendariRouteImport.update({
+  id: '/kalendari',
+  path: '/kalendari',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/biblioteka': typeof BibliotekaRoute
+  '/kalendari': typeof KalendariRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/biblioteka': typeof BibliotekaRoute
+  '/kalendari': typeof KalendariRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/biblioteka': typeof BibliotekaRoute
+  '/kalendari': typeof KalendariRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/biblioteka' | '/kalendari'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/biblioteka' | '/kalendari'
+  id: '__root__' | '/' | '/biblioteka' | '/kalendari'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BibliotekaRoute: typeof BibliotekaRoute
+  KalendariRoute: typeof KalendariRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/biblioteka': {
+      id: '/biblioteka'
+      path: '/biblioteka'
+      fullPath: '/biblioteka'
+      preLoaderRoute: typeof BibliotekaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kalendari': {
+      id: '/kalendari'
+      path: '/kalendari'
+      fullPath: '/kalendari'
+      preLoaderRoute: typeof KalendariRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BibliotekaRoute: BibliotekaRoute,
+  KalendariRoute: KalendariRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
