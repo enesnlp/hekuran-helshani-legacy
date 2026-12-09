@@ -16,10 +16,10 @@ export const Route = createFileRoute("/kalendari")({
 
 const events = [
   { day: "E hënë", title: "Emisioni drejtpërdrejt", place: ["Peace TV"], time: "21:00", accent: false },
-  { day: "E martë", title: "Ligjëratë", place: ["Xhamia Isa Beg", "Mitrovicë"], time: "Pas sabahut", accent: true },
-  { day: "E enjte", title: "Ligjëratë", place: ["Xhamia Isa Beg", "Mitrovicë"], time: "Pas sabahut", accent: false },
+  { day: "E martë", title: "Ligjëratë", place: ["Xhamia Shqiptare", "Diaspora Osnabrück"], time: "Pas sabahut", accent: true },
+  { day: "E enjte", title: "Ligjëratë", place: ["Xhamia Shqiptare", "Diaspora Osnabrück"], time: "Pas sabahut", accent: false },
   { day: "E premte", title: "Hutbeja e xhumasë", place: ["Vendi dhe ora do të njoftohen."], time: "Për t'u konfirmuar", accent: false, muted: true },
-  { day: "E shtunë", title: "Ligjëratë", place: ["Xhamia Isa Beg", "Mitrovicë"], time: "Pas akshamit", accent: true },
+  { day: "E shtunë", title: "Ligjëratë", place: ["Xhamia Shqiptare", "Diaspora Osnabrück"], time: "Pas akshamit", accent: true },
 ];
 
 function Kalendari() {
