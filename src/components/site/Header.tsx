@@ -8,10 +8,9 @@ import { useAuth } from "@/hooks/use-auth";
 const links = [
   { to: "/", label: "Kreu" },
   { to: "/biblioteka", label: "Biblioteka" },
-  { to: "/", label: "Aplikacioni", hash: "aplikacioni" },
   { to: "/kalendari", label: "Kalendari" },
   { to: "/content", label: "Përmbajtja" },
-] satisfies { to: "/" | "/biblioteka" | "/kalendari" | "/content"; label: string; hash?: string }[];
+] satisfies { to: "/" | "/biblioteka" | "/kalendari" | "/content"; label: string }[];
 
 export function Logo() {
   return (
@@ -49,13 +48,7 @@ export function Header() {
         <Logo />
         <nav className="hidden items-center gap-[30px] md:flex">
           {links.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              {...("hash" in link ? { hash: link.hash } : {})}
-              activeOptions={{ exact: true, includeHash: link.to === "/" }}
-              className={navCls}
-            >
+            <Link key={link.label} to={link.to} activeOptions={{ exact: true }} className={navCls}>
               {link.label}
             </Link>
           ))}
@@ -74,26 +67,19 @@ export function Header() {
             ))}
           </div>
           {user ? (
-            <button
-              type="button"
-              className="hidden items-center gap-1.5 text-[13px] text-foreground/70 hover:text-foreground sm:flex"
-              onClick={() => void signOut()}
-            >
+            <button type="button" className="hidden items-center gap-1.5 text-[13px] text-foreground/70 hover:text-foreground sm:flex" onClick={() => void signOut()}>
               <LogOut className="h-4 w-4" /> Dil
             </button>
           ) : (
-            <Link
-              to="/content"
-              className="hidden items-center gap-1.5 rounded-[5px] border border-border px-3 py-2 text-[13px] font-medium text-foreground hover:bg-muted sm:flex"
-            >
+            <Link to="/content" className="hidden items-center gap-1.5 rounded-[5px] border border-border px-3 py-2 text-[13px] font-medium text-foreground hover:bg-muted sm:flex">
               <LogIn className="h-4 w-4" /> Hyr
             </Link>
           )}
           <button type="button" aria-label="Shporta" onClick={() => toast("Shporta është bosh.")}>
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6} />
           </button>
-          <Link to="/" hash="aplikacioni" className="hidden rounded-[5px] bg-primary px-[15px] py-[13px] text-[13px] font-semibold text-primary-foreground sm:inline-flex">
-            Premium
+          <Link to="/content" className="hidden rounded-[5px] bg-primary px-[15px] py-[13px] text-[13px] font-semibold text-primary-foreground sm:inline-flex">
+            Ngarko
           </Link>
           <button type="button" className="md:hidden" aria-label="Menyja" onClick={() => setOpen(!open)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -103,13 +89,7 @@ export function Header() {
       {open && (
         <nav className="flex flex-col border-t border-border px-6 py-2 md:hidden">
           {links.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              {...("hash" in link ? { hash: link.hash } : {})}
-              onClick={() => setOpen(false)}
-              className="py-3 text-[14px]"
-            >
+            <Link key={link.label} to={link.to} onClick={() => setOpen(false)} className="py-3 text-[14px]">
               {link.label}
             </Link>
           ))}
@@ -122,6 +102,7 @@ export function Header() {
               <LogIn className="h-4 w-4" /> Hyr
             </Link>
           )}
+          <Link to="/content" onClick={() => setOpen(false)} className="py-3 text-[14px] font-semibold">Ngarko përmbajtje</Link>
         </nav>
       )}
     </header>
