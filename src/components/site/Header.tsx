@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,47 +29,70 @@ export function Header() {
   const [lang, setLang] = useState<"SQ" | "EN">("SQ");
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
+
+  async function signOut() {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast.error("Dalja dështoi. Provo përsëri.");
+      return;
+    }
+    toast.success("Dole me sukses.");
+    setOpen(false);
+  }
+
   const navCls =
-    "relative py-[27px] text-[14px] text-foreground/70 hover:text-foreground data-[status=active]:text-foreground data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:-bottom-px data-[status=active]:after:h-[2px] data-[status=active]:after:bg-gold-dark";
+    "relative py-[27px] text-[14px] text-foreground/70 hover:text-foreground data-[status=active]:text-foreground data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:bottom-0 data-[status=active]:after:h-px data-[status=active]:after:bg-foreground";
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-[75px] max-w-[1280px] items-center justify-between px-6 md:px-[64px]">
         <Logo />
         <nav className="hidden items-center gap-[30px] md:flex">
-          {links.map((l) => (
+          {links.map((link) => (
             <Link
-              key={l.label}
-              to={l.to}
-              {...("hash" in l ? { hash: l.hash } : {})}
-              activeOptions={{ exact: true, includeHash: l.to === "/" }}
+              key={link.label}
+              to={link.to}
+              {...("hash" in link ? { hash: link.hash } : {})}
+              activeOptions={{ exact: true, includeHash: link.to === "/" }}
               className={navCls}
             >
-              {l.label}
+              {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <div className="hidden rounded-full border border-border p-[3px] text-[12px] sm:flex">
-            {(["SQ", "EN"] as const).map((l) => (
+            {(["SQ", "EN"] as const).map((language) => (
               <button
-                key={l}
+                key={language}
                 type="button"
-                onClick={() => setLang(l)}
-                className={`rounded-full px-2.5 py-1.5 ${lang === l ? "bg-muted text-foreground" : "text-muted-foreground"}`}
+                onClick={() => setLang(language)}
+                className={`rounded-full px-2.5 py-1.5 ${lang === language ? "bg-muted text-foreground" : "text-muted-foreground"}`}
               >
-                {l}
+                {language}
               </button>
             ))}
           </div>
-          {user && (
-            <button type="button" className="hidden text-[13px] text-foreground/70 hover:text-foreground sm:block" onClick={() => void supabase.auth.signOut()}>
-              Dil
+          {user ? (
+            <button
+              type="button"
+              className="hidden items-center gap-1.5 text-[13px] text-foreground/70 hover:text-foreground sm:flex"
+              onClick={() => void signOut()}
+            >
+              <LogOut className="h-4 w-4" /> Dil
             </button>
+          ) : (
+            <Link
+              to="/content"
+              className="hidden items-center gap-1.5 rounded-[5px] border border-border px-3 py-2 text-[13px] font-medium text-foreground hover:bg-muted sm:flex"
+            >
+              <LogIn className="h-4 w-4" /> Hyr
+            </Link>
           )}
           <button type="button" aria-label="Shporta" onClick={() => toast("Shporta është bosh.")}>
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6} />
           </button>
-          <Link to="/" hash="aplikacioni" className="rounded-[5px] bg-primary px-[15px] py-[13px] text-[13px] font-semibold text-primary-foreground">
+          <Link to="/" hash="aplikacioni" className="hidden rounded-[5px] bg-primary px-[15px] py-[13px] text-[13px] font-semibold text-primary-foreground sm:inline-flex">
             Premium
           </Link>
           <button type="button" className="md:hidden" aria-label="Menyja" onClick={() => setOpen(!open)}>
@@ -79,11 +102,26 @@ export function Header() {
       </div>
       {open && (
         <nav className="flex flex-col border-t border-border px-6 py-2 md:hidden">
-          {links.map((l) => (
-            <Link key={l.label} to={l.to} {...("hash" in l ? { hash: l.hash } : {})} onClick={() => setOpen(false)} className="py-3 text-[14px]">
-              {l.label}
+          {links.map((link) => (
+            <Link
+              key={link.label}
+              to={link.to}
+              {...("hash" in link ? { hash: link.hash } : {})}
+              onClick={() => setOpen(false)}
+              className="py-3 text-[14px]"
+            >
+              {link.label}
             </Link>
           ))}
+          {user ? (
+            <button type="button" onClick={() => void signOut()} className="flex items-center gap-2 py-3 text-left text-[14px]">
+              <LogOut className="h-4 w-4" /> Dil
+            </button>
+          ) : (
+            <Link to="/content" onClick={() => setOpen(false)} className="flex items-center gap-2 py-3 text-[14px]">
+              <LogIn className="h-4 w-4" /> Hyr
+            </Link>
+          )}
         </nav>
       )}
     </header>
