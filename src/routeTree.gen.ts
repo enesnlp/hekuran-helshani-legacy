@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BibliotekaRouteImport } from './routes/biblioteka'
 import { Route as KalendariRouteImport } from './routes/kalendari'
+import { Route as ContentIndexRouteImport } from './routes/content.index'
+import { Route as ContentIdRouteImport } from './routes/content.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,59 @@ const KalendariRoute = KalendariRouteImport.update({
   path: '/kalendari',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContentIndexRoute = ContentIndexRouteImport.update({
+  id: '/content/',
+  path: '/content/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentIdRoute = ContentIdRouteImport.update({
+  id: '/content/$id',
+  path: '/content/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/biblioteka': typeof BibliotekaRoute
   '/kalendari': typeof KalendariRoute
+  '/content/$id': typeof ContentIdRoute
+  '/content/': typeof ContentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/biblioteka': typeof BibliotekaRoute
   '/kalendari': typeof KalendariRoute
+  '/content/$id': typeof ContentIdRoute
+  '/content': typeof ContentIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/biblioteka': typeof BibliotekaRoute
   '/kalendari': typeof KalendariRoute
+  '/content/$id': typeof ContentIdRoute
+  '/content/': typeof ContentIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/biblioteka' | '/kalendari'
+  fullPaths: '/' | '/biblioteka' | '/kalendari' | '/content/$id' | '/content/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/biblioteka' | '/kalendari'
-  id: '__root__' | '/' | '/biblioteka' | '/kalendari'
+  to: '/' | '/biblioteka' | '/kalendari' | '/content/$id' | '/content'
+  id:
+    | '__root__'
+    | '/'
+    | '/biblioteka'
+    | '/kalendari'
+    | '/content/$id'
+    | '/content/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BibliotekaRoute: typeof BibliotekaRoute
   KalendariRoute: typeof KalendariRoute
+  ContentIdRoute: typeof ContentIdRoute
+  ContentIndexRoute: typeof ContentIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +108,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KalendariRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/content/': {
+      id: '/content/'
+      path: '/content'
+      fullPath: '/content/'
+      preLoaderRoute: typeof ContentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content/$id': {
+      id: '/content/$id'
+      path: '/content/$id'
+      fullPath: '/content/$id'
+      preLoaderRoute: typeof ContentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +129,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BibliotekaRoute: BibliotekaRoute,
   KalendariRoute: KalendariRoute,
+  ContentIdRoute: ContentIdRoute,
+  ContentIndexRoute: ContentIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

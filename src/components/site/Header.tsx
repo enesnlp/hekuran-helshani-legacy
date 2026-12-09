@@ -2,13 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ShoppingBag, Menu, X } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 
 const links = [
   { to: "/", label: "Kreu" },
   { to: "/biblioteka", label: "Biblioteka" },
   { to: "/", label: "Aplikacioni", hash: "aplikacioni" },
   { to: "/kalendari", label: "Kalendari" },
-] satisfies { to: "/" | "/biblioteka" | "/kalendari"; label: string; hash?: string }[];
+  { to: "/content", label: "Përmbajtja" },
+] satisfies { to: "/" | "/biblioteka" | "/kalendari" | "/content"; label: string; hash?: string }[];
 
 export function Logo() {
   return (
@@ -25,6 +28,7 @@ export function Logo() {
 export function Header() {
   const [lang, setLang] = useState<"SQ" | "EN">("SQ");
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
   const navCls =
     "relative py-[27px] text-[14px] text-foreground/70 hover:text-foreground data-[status=active]:text-foreground data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:-bottom-px data-[status=active]:after:h-[2px] data-[status=active]:after:bg-gold-dark";
   return (
@@ -57,6 +61,11 @@ export function Header() {
               </button>
             ))}
           </div>
+          {user && (
+            <button type="button" className="hidden text-[13px] text-foreground/70 hover:text-foreground sm:block" onClick={() => void supabase.auth.signOut()}>
+              Dil
+            </button>
+          )}
           <button type="button" aria-label="Shporta" onClick={() => toast("Shporta është bosh.")}>
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6} />
           </button>
