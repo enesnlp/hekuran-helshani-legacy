@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Apple, Play } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpRight } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import about from "@/assets/about.jpg.asset.json";
-import phone from "@/assets/phone.jpg.asset.json";
 import { books } from "@/data/books";
 import { BookCard } from "@/components/site/BookCard";
+import { UploadedContentSection } from "@/components/site/UploadedContent";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,8 +35,8 @@ function Index() {
             <p className="text-[24px] text-gold">Hoxhë</p>
             <h1 className="mt-1 text-[52px] font-medium leading-[1] md:text-[76px]">Hekuran Helshani</h1>
             <p className="mt-5 text-[15px] opacity-90">Ligjëratat dhe librat në telefonin tënd.</p>
-            <Link to="/" hash="aplikacioni" className="mt-6 inline-block rounded-[5px] bg-background px-5 py-3 text-[14px] font-medium text-foreground">
-              Shkarko aplikacionin
+            <Link to="/content" className="mt-6 inline-block rounded-[5px] bg-background px-5 py-3 text-[14px] font-medium text-foreground">
+              Shiko përmbajtjen
             </Link>
           </div>
         </div>
@@ -90,7 +89,7 @@ function Index() {
       </section>
 
       <section className="bg-ink py-[100px] text-ink-foreground">
-        <div className="mx-auto grid max-w-[1280px] gap-8 px-6 md:grid-cols-[285px_1fr] md:px-[110px]">
+        <div class="mx-auto grid max-w-[1280px] gap-8 px-6 md:grid-cols-[285px_1fr] md:px-[110px]">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">Lexo diçka sot</p>
             <p className="mt-3 font-serif text-[64px] italic leading-none text-gold">"</p>
@@ -107,38 +106,13 @@ function Index() {
         </div>
       </section>
 
-      <section id="aplikacioni" className="mx-auto grid max-w-[1280px] scroll-mt-20 items-center gap-12 px-6 py-[72px] md:grid-cols-[1fr_488px] md:px-[64px] lg:pl-[140px] lg:pr-[140px]">
-        <div>
-          <h2 className="text-[44px] font-medium leading-[1.05] md:text-[60px]">Aplikacioni Hoxhë Hekuran Helshani</h2>
-          <p className="mt-4 max-w-[380px] text-[15px] leading-[1.6] text-foreground/70">
-            Dëgjo ligjërata, lexo libra, ruaj shënimet e tua dhe ndiq përparimin tënd.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {[
-              { icon: Apple, label: "App Store" },
-              { icon: Play, label: "Google Play" },
-            ].map(({ icon: Icon, label }) => (
-              <button key={label} type="button" onClick={() => toast(`${label}: së shpejti`)} className="flex items-center gap-3 rounded-[6px] border border-border bg-popover px-4 py-2.5 text-left shadow-xs">
-                <Icon className="h-5 w-5" strokeWidth={1.6} />
-                <span className="leading-tight">
-                  <span className="block text-[9px] text-muted-foreground">Shkarko në</span>
-                  <span className="block text-[15px]">{label}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={() => toast("Veçoritë e aplikacionit së shpejti.")} className="mt-6 flex items-center gap-2 border-b border-foreground/40 pb-0.5 text-[13px]">
-            Veçoritë e aplikacionit <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-        <img src={phone.url} alt="Aplikacioni në telefon" loading="lazy" className="aspect-[488/610] w-full rounded-[2px] object-cover" />
-      </section>
+      <UploadedContentSection />
 
       <section className="mx-auto grid max-w-[1280px] items-center gap-8 px-6 py-[60px] md:px-[60px] lg:grid-cols-[1fr_570px]">
         <h2 className="text-[40px] font-medium md:text-[52px]">Kanalet zyrtare</h2>
         <div className="grid grid-cols-2 border-y border-border sm:grid-cols-4">
           {channels.map((c) => (
-            <a key={c} href={`https://www.${c.toLowerCase()}.com`} target="_blank" rel="noreferrer" className="flex items-center justify-between border-l border-border px-4 py-7 text-[20px] tracking-[-0.02em] hover:bg-sand">
+            <a key={c} href={`https://www.${c.toLowerCase()}.com`} target="_blank" rel="noreferrer" className="flex items-center justify-between border-l border-border px-4 py-7 text-[20px] tracking-[-0.02em]">
               {c} <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
             </a>
           ))}
