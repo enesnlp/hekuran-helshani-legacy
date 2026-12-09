@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Upload, LogIn } from "lucide-react";
+import { Search, LogIn } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,9 +22,9 @@ export const Route = createFileRoute("/content/")({
   head: () => ({
     meta: [
       { title: "Përmbajtja — Hoxhë Hekuran Helshani" },
-      { name: "description", content: "Shiko librat, dokumentet, fotot dhe videot e publikuara." },
+      { name: "description", content: "Shiko dokumentet, fotot dhe videot e publikuara." },
       { property: "og:title", content: "Përmbajtja — Hoxhë Hekuran Helshani" },
-      { property: "og:description", content: "Shiko librat, dokumentet, fotot dhe videot e publikuara." },
+      { property: "og:description", content: "Shiko dokumentet, fotot dhe videot e publikuara." },
     ],
   }),
   component: ContentPage,
@@ -35,6 +35,8 @@ const sorts: { id: SortKey; label: string }[] = [
   { id: "oldest", label: "Më të vjetrat" },
   { id: "alpha", label: "A–Z" },
 ];
+
+const contentCategories = categories.filter((category) => category.id !== "book");
 
 function ContentPage() {
   const { user, loading } = useAuth();
@@ -51,7 +53,8 @@ function ContentPage() {
     if (user) setSignInOpen(false);
   }, [user]);
 
-  const items = list.data ?? [];
+  // Book-category uploads belong exclusively in Biblioteka, not the general content feed.
+  const items = (list.data ?? []).filter((item) => item.category !== "book");
   const sort: SortKey = sorts.some((entry) => entry.id === search.sort) ? (search.sort as SortKey) : "newest";
   const shown = filterAndSort(items, search.cat, search.q, sort);
   const set = (patch: Partial<typeof search>) => void navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }), replace: true });
@@ -59,16 +62,16 @@ function ContentPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-6 md:px-[60px]">
       <div className="pt-[95px] text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-dark">Libraria dhe arkivi</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-dark">Arkivi i përmbajtjes</p>
         <h1 className="mt-3 text-[56px] font-medium leading-none tracking-[-0.05em] md:text-[96px]">Përmbajtja</h1>
         <p className="mx-auto mt-6 max-w-[480px] text-[15px] leading-[1.8] text-foreground/70">
-          Shfleto dhe lexo librat, dokumentet, fotot dhe videot e publikuara. Hyrja nuk kërkohet për vizitorët.
+          Shfleto dokumentet, fotot, videot dhe tekstet e publikuara. Librat gjenden te Biblioteka.
         </p>
       </div>
 
       <div className="mt-10 flex flex-col gap-3 border-b border-border pb-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap rounded-[6px] border border-border p-[3px]">
-          {categories.map((category) => (
+          {contentCategories.map((category) => (
             <button
               key={category.id}
               type="button"
@@ -111,7 +114,7 @@ function ContentPage() {
       ) : list.isError ? (
         <div className="py-16 text-center text-red-700">Përmbajtja nuk u hap. <button type="button" className="underline" onClick={() => void list.refetch()}>Provo përsëri</button></div>
       ) : shown.length === 0 ? (
-        <div className="py-20 text-center text-[15px] text-muted-foreground">{items.length === 0 ? "Nuk ka ende p��rmbajtje të publikuar." : "Asnjë rezultat."}</div>
+        <div className="py-20 text-center text-[15px] text-muted-foreground">{items.length === 0 ? "Nuk ka ende përmbajtje të publikuar." : "Asnjë rezultat."}</div>
       ) : (
         <div className="grid gap-x-8 gap-y-12 pt-6 pb-16 sm:grid-cols-2 lg:grid-cols-4">
           {shown.map((item) => (
