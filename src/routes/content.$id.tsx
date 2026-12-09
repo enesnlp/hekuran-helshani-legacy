@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Download, BookOpen, Check, X } from "lucide-react";
+import { ArrowLeft, Download, BookOpen, Check, X, Play, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { getPublicContentDownload, getPublicContentItem } from "@/lib/public-content.functions";
@@ -24,6 +24,22 @@ function Detail() {
   });
   const item = query.data;
   const isOwner = Boolean(user && item && user.id === item.owner_id);
+  const kind = item ? fileKind(item) : "file";
+
+  const openLabel = kind === "video" ? "Shiko videon"
+    : kind === "image" ? "Shiko foton"
+    : kind === "text" ? "Lexo tekstin"
+    : kind === "word" ? "Hap dokumentin"
+    : "Lexo skedarin";
+
+  const actionIcon = kind === "video" ? Play : kind === "image" ? Eye : BookOpen;
+  const notice = kind === "video"
+    ? "Falas. Mund ta shikosh dhe shkarkosh."
+    : kind === "image"
+      ? "Falas. Mund ta shikosh dhe shkarkosh."
+      : kind === "text"
+        ? "Falas. Mund ta lexosh dhe shkarkosh."
+        : "Falas. Mund ta hapësh dhe shkarkosh.";
 
   async function download() {
     try {
@@ -45,12 +61,13 @@ function Detail() {
   }
 
   if (reading && item.preview_url) {
-    const kind = fileKind(item);
+    const itemKind = fileKind(item);
+    const ActionIcon = itemKind === "video" ? Play : itemKind === "image" ? Eye : BookOpen;
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-[#eee8dc] text-[#292823]">
         <header className="flex min-h-[76px] items-center justify-between gap-4 border-b border-[#d9d1c3] bg-[#f8f5ed] px-5 py-3 md:px-10">
           <div className="flex min-w-0 items-center gap-5">
-            <button type="button" onClick={() => setReading(false)} aria-label="Kthehu te detajet" className="shrink-0 rounded-full p-2 hover:bg-black/5">
+            <button type="button" onClick={() => setReading(false)} aria-label="Mbyll pamjen" className="shrink-0 rounded-full p-2 hover:bg-black/5">
               <ArrowLeft className="h-6 w-6" />
             </button>
             <div className="min-w-0">
@@ -62,13 +79,13 @@ function Detail() {
             <button type="button" onClick={() => void download()} className="inline-flex items-center gap-2 rounded-[5px] px-3 py-2 text-[14px] hover:bg-black/5">
               <Download className="h-5 w-5" /> <span className="hidden sm:inline">Shkarko {typeLabel(item)}</span>
             </button>
-            <button type="button" onClick={() => setReading(false)} aria-label="Mbyll lexuesin" className="rounded-full p-2 hover:bg-black/5">
+            <button type="button" onClick={() => setReading(false)} aria-label="Mbyll pamjen" className="rounded-full p-2 hover:bg-black/5">
               <X className="h-5 w-5" />
             </button>
           </div>
         </header>
         <main className="min-h-0 flex-1 overflow-auto">
-          {kind === "pdf" ? (
+          {itemKind === "pdf" ? (
             <iframe title={`Lexo ${item.title}`} src={`${item.preview_url}#toolbar=1&navpanes=0&view=FitH`} className="h-full min-h-[calc(100vh-76px)] w-full border-0" />
           ) : (
             <div className="mx-auto flex min-h-full max-w-[1100px] items-start justify-center p-4 md:p-8">
@@ -81,6 +98,8 @@ function Detail() {
       </div>
     );
   }
+
+  const OpenIcon = actionIcon;
 
   return (
     <div className="min-h-[calc(100vh-75px)] bg-background">
@@ -101,14 +120,14 @@ function Detail() {
             <div className="mt-7 flex flex-wrap gap-3">
               {item.preview_url && (
                 <button type="button" onClick={() => setReading(true)} className="inline-flex items-center gap-2 rounded-[5px] bg-ink px-5 py-3 text-[14px] font-semibold text-ink-foreground">
-                  <BookOpen className="h-4 w-4" /> Lexo skedarin
+                  <OpenIcon className="h-4 w-4" /> {openLabel}
                 </button>
               )}
               <button type="button" onClick={() => void download()} className="inline-flex items-center gap-2 rounded-[5px] border border-border bg-popover px-5 py-3 text-[14px] font-semibold">
                 <Download className="h-4 w-4" /> Shkarko {typeLabel(item)}
               </button>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-[13px] text-foreground/70"><Check className="h-4 w-4 text-gold-dark" /> Falas. Mund ta lexosh dhe shkarkosh.</p>
+            <p className="mt-6 flex items-center gap-2 text-[13px] text-foreground/70"><Check className="h-4 w-4 text-gold-dark" /> {notice}</p>
             <div className="mt-8 grid grid-cols-3 border-y border-border py-6">
               <div><p className="text-[12px] text-muted-foreground">Formati</p><p className="mt-2 text-[15px] font-medium">{typeLabel(item)}</p></div>
               <div className="border-l border-border pl-6"><p className="text-[12px] text-muted-foreground">Kategoria</p><p className="mt-2 text-[15px] font-medium">{categoryLabel(item.category)}</p></div>
