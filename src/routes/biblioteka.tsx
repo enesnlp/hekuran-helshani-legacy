@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { books } from "@/data/books";
 import { BookCard } from "@/components/site/BookCard";
+import { listPublicContent } from "@/lib/public-content.functions";
 
 export const Route = createFileRoute("/biblioteka")({
   head: () => ({
@@ -25,7 +27,28 @@ const filters = [
 
 function Biblioteka() {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
-  const list = filter === "all" ? books : books.filter((b) => b.kind === filter);
+  const uploaded = useQuery({
+    queryKey: ["public-content", "library"],
+    queryFn: () => listPublicContent(),
+  });
+
+  const uploadedBooks = (uploaded.data ?? [])
+    .filter((item) => item.category === "book")
+    .map((item) => ({
+      id: `upload-${item.id}`,
+      title: item.title,
+      subtitle: item.description || "Libër i publikuar",
+      meta: item.size_bytes < 1024 * 1024
+        ? `${Math.max(1, Math.round(item.size_bytes / 1024))} KB`
+        : `${(item.size_bytes / 1024 / 1024).toFixed(1)} MB`,
+      kind: "pdf" as const,
+      image: item.mime_type.startsWith("image/") ? item.preview_url ?? "" : "",
+      href: `/content/${item.id}`,
+    }));
+
+  const combined = [...uploadedBooks, ...books];
+  const list = filter === "all" ? combined : combined.filter((book) => book.kind === filter);
+
   return (
     <div className="mx-auto max-w-[1280px] px-6 md:px-[60px]">
       <div className="pt-[95px] text-center">
@@ -47,11 +70,17 @@ function Biblioteka() {
             </button>
           ))}
         </div>
-        <span className="text-[12px] text-muted-foreground">{list.length} tituj</span>
+        <span className="text-[12px] text-muted-foreground">{uploaded.isPending ? "Duke hapur…" : `${list.length} tituj`}</span>
       </div>
-      <div className="grid gap-x-8 gap-y-16 pt-8 pb-16 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((b) => <BookCard key={b.id} book={b} />)}
-      </div>
+      {uploaded.isError ? (
+        <p className="py-16 text-center text-red-700">
+          Librat e ngarkuar nuk u hapën. <button type="button" className="underline" onClick={() => void uploaded.refetch()}>Provo përsëri</button>
+        </p>
+      ) : (
+        <div className="grid gap-x-8 gap-y-16 pt-8 pb-16 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((book) => <BookCard key={book.id} book={book} />)}
+        </div>
+      )}
     </div>
   );
 }
